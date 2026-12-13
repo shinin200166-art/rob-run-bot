@@ -1,0 +1,36 @@
+
+name: Build ROB RUN BOT for Windows
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build EXE
+        shell: pwsh
+        run: |
+          $file = Get-ChildItem -Path . -Filter main.py -Recurse | Select-Object -First 1
+          if (-not $file) { throw "main.py not found" }
+          Set-Location $file.Directory.FullName
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+          python -m PyInstaller --noconfirm --clean --onefile --windowed --name "ROB RUN BOT" --collect-all pyautogui main.py
+
+      - name: Upload EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: ROB-RUN-BOT-Windows-x64
+          path: "**/dist/ROB RUN BOT.exe"
+          if-no-files-found: error
